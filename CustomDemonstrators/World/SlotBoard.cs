@@ -305,10 +305,25 @@ internal static class SlotBoard
             Object.DestroyImmediate(spawner);
         foreach (var module in board.GetComponentsInChildren<CashRegisterModule>(includeInactive: true))
             Object.DestroyImmediate(module);
+        DropCopiedTranslations(board);
 
         // Make sure we don't nuke the vanilla spawner we cloned from
         foreach (var livery in template.garageSpawner.GarageCarLiveries)
             GarageCarSpawner.Spawners[livery] = template.garageSpawner;
+    }
+
+    private static void DropCopiedTranslations(GameObject board)
+    {
+        foreach (var label in board.GetComponentsInChildren<Localize>(includeInactive: true))
+        {
+            foreach (var stale in label.GetComponents<I2.Loc.Localize>())
+            {
+                stale.mLocalizeTarget = null;
+                Object.DestroyImmediate(stale);
+            }
+            foreach (var stale in label.GetComponents<I2.Loc.LocalizationParamsManager>())
+                Object.DestroyImmediate(stale);
+        }
     }
 
     // Make sure our panels are properly culled like the default ones
