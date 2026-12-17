@@ -1,0 +1,68 @@
+{
+  "Identifier": "CustomDemonstrators_customparts_YF_GT26CW-2_Frog",
+  "MassPerUnit": 32000.0,
+  "FullDamagePrice": 10000.0,
+  "EnvironmentDamagePrice": 0.0,
+  "CSVLink": null,
+  "TranslationDataFull": {
+    "Items": [
+      {
+        "Language": 0,
+        "Value": "GT26CW-2 Frog parts (CD test flatcar)"
+      }
+    ]
+  },
+  "TranslationDataShort": {
+    "Items": [
+      {
+        "Language": 0,
+        "Value": "GT26 Frog parts (test)"
+      }
+    ]
+  },
+  "CargoGroups": [],
+  "VanillaTypesToLoad": [
+    220
+  ],
+  "Licenses": [],
+  "Properties": {
+    "MaxHealth": 8000.0,
+    "DamageTolerance": 0.01,
+    "DamageMultiplier": 1.0,
+    "DamageResistance": 50.0,
+    "FireDamageMultiplier": 1.0,
+    "FireResistance": 7.5,
+    "CargoEffectPools": 0,
+    "LeakCurve": -1,
+    "LeakProperties": {
+      "MaxLeakFlow": 500.0,
+      "MinLeakFlow": 100.0,
+      "Volatility": 0.0,
+      "DissipationRate": 0.0,
+      "Density": 0.0
+    },
+    "Reaction": 0,
+    "CustomReactionCurve": {
+      "keys": [],
+      "length": 0,
+      "preWrapMode": 8,
+      "postWrapMode": 8
+    },
+    "ReactionProperties": {
+      "Reactivity": -5.0,
+      "ReactivityModifierToOthers": 0.0,
+      "IgnitionReactivityMin": "Infinity",
+      "IgnitionReactivityMax": "Infinity",
+      "CriticalVolumeIgnitionMin": "Infinity",
+      "CriticalVolumeIgnitionMax": "Infinity",
+      "ExplosionDelay": 0.0
+    }
+  },
+  "Author": "CustomDemonstrators testing",
+  "Version": "1.2.0",
+  "HomePage": null,
+  "Repository": null,
+  "RequireCCL": false,
+  "LocalizationKeyFull": "customcargo/customdemonstrators_customparts_yf_gt26cw-2_frog",
+  "LocalizationKeyShort": "customcargo/customdemonstrators_customparts_yf_gt26cw-2_frog_short"
+}

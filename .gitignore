@@ -408,4 +408,6 @@ TestCars/*/UnityProject/*.csproj
 TestCars/*/UnityProject/*.sln
 TestCars/*/UnityProject/Assets/CarCreator/
 TestCars/*/UnityProject/Assets/CarCreator.meta
+TestCars/*/UnityProject/Assets/CustomCargo/
+TestCars/*/UnityProject/Assets/CustomCargo.meta
 !TestCars/*/UnityProject/Packages/*
