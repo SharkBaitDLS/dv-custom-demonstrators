@@ -141,7 +141,6 @@ internal static class DemonstratorRespawner
         if (!SlotTypes.IsSlotGarage(GameTypes.GarageOf(controller))) return;
 
         RevokeUnearnedOwnership(controller);
-        RescueRerailedState(controller);
     }
 
     private static void RevokeUnearnedOwnership(LocoRestorationController controller)
@@ -151,32 +150,6 @@ internal static class DemonstratorRespawner
         GarageUnlocks.Revoke(GameTypes.GarageOf(controller),
             $"its restoration is only at {controller.State} and hasn't earned it.");
         GarageUnlocks.StopSpawning(controller.garageSpawner);
-    }
-
-    private static void RescueRerailedState(LocoRestorationController controller)
-    {
-        if (controller.State != LocoRestorationController.RestorationState.S2_LocoUnblocked) return;
-
-        var t = Traverse.Create(controller);
-        var loco = t.Field("loco").GetValue<TrainCar>();
-        if (loco == null || loco.derailed) return;
-
-        var secondCar = t.Field("secondCar").GetValue<TrainCar>();
-        if (secondCar != null && secondCar.derailed) return;
-
-        var loadingDone = LoadingDoneField?.GetValue(controller);
-        SuppressPopups(controller);
-        try
-        {
-            AccessTools.Method(typeof(LocoRestorationController), "OnRerailed")?.Invoke(controller, null);
-        }
-        finally
-        {
-            LoadingDoneField?.SetValue(controller, loadingDone);
-        }
-
-        Main.Logger.Log($"{GameTypes.Id(controller.locoLivery)} was already back on its wheels with nothing left to "
-            + $"fire its rerail check; its restoration is now at {controller.State}.");
     }
 
     private static void HideOnMap(TrainCar? car)

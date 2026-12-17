@@ -28,6 +28,10 @@ internal static class DemonstratorCars
             AccessTools.Method(typeof(LocoRestorationController), "SetupListenersForPaintJob", [typeof(bool)])
                 .Invoke(controller, [false]);
         }
+        else if (loco != null)
+        {
+            AbandonRestoration(controller, loco);
+        }
 
         foreach (var car in new[] { secondCar, loco })
         {
@@ -51,6 +55,15 @@ internal static class DemonstratorCars
 
         t.Field("loco").SetValue(null);
         t.Field("secondCar").SetValue(null);
+    }
+
+    private static void AbandonRestoration(LocoRestorationController controller, TrainCar loco)
+    {
+        controller.gameObject.SetActive(false);
+
+        Traverse.Create(controller).Field("secondCar").SetValue(null);
+        AccessTools.Method(typeof(LocoRestorationController), "OnUnexpectedDestroy")
+            .Invoke(controller, [loco]);
     }
 
     internal static void ClearRegister(GenericThingCashRegisterModule? module)

@@ -265,6 +265,7 @@ internal static class DemonstratorSlots
             SlotTypes.ForgetCargo(slot.Cargo);
             UnityEngine.Object.Destroy(slot.Cargo);
         }
+        PartsWarehouse.Prune();
 
         MuseumStalls.Release(locoId);
         DemonstratorCars.ReconcileSpawnPointUsage();

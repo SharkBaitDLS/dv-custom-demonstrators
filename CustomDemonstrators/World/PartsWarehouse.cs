@@ -33,7 +33,7 @@ internal static class PartsWarehouse
 
     // Drop entries no live restoration asks for any more, so reconfiguring a demonstrator doesn't leave the
     // warehouse advertising cargo nothing will ever order.
-    private static void Prune()
+    internal static void Prune()
     {
         var touched = new HashSet<WarehouseMachineController>();
 
