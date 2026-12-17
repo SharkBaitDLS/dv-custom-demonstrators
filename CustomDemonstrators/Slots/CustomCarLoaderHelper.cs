@@ -3,6 +3,7 @@ using CCL.Importer;
 using CCL.Importer.Types;
 using CCL.Types;
 using DV.ThingTypes;
+using DV.ThingTypes.TransitionHelpers;
 using UnityEngine;
 
 namespace CustomDemonstrators.Slots;
@@ -24,6 +25,18 @@ internal static class CustomCarLoaderHelper
 
     internal static TrainCarLivery[] TrainsetFor(TrainCarLivery livery) =>
         CarManager.GetTrainsetForLivery(livery);
+
+    internal static void SetPartsAmounts(CargoType_v2 partsCargo)
+    {
+        var dm3 = CargoType.TrainPartsDM3.ToV2();
+        foreach (var li in partsCargo.loadableCarTypes ?? [])
+        {
+            if (li?.carType is not CCL_CarType carType || carType.CargoAmounts.ContainsKey(partsCargo.id)) continue;
+
+            carType.CargoAmounts[partsCargo.id] =
+                dm3 != null && carType.CargoAmounts.TryGetValue(dm3.id, out var amount) ? amount : 1f;
+        }
+    }
 
     private static CCL_CarVariant? Variant(TrainCarLivery? livery) => livery as CCL_CarVariant;
 

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using DV.ThingTypes;
@@ -18,18 +19,63 @@ internal static class PartsCargoModels
         [PartsCargoModel.EngineDE6] = CargoType.TrainPartsDE6,
     };
 
-    private static Dictionary<CargoType, (TrainCarType_v2 CarType, GameObject[] Variants)[]>? _stockModels;
+    // The game's own crates as they were before we rewrote any of them
+    private static readonly Dictionary<(CargoType Model, TrainCarType_v2 CarType), GameObject[]> _stockModels = [];
 
-    internal static void CaptureStockModels()
+    internal static void Refresh()
     {
-        if (_stockModels != null) return;
-        _stockModels = _modelSources.Values.Distinct()
-            .Select(model => (model, cargo: model.ToV2()))
-            .Where(p => p.cargo != null && p.cargo.loadableCarTypes != null)
-            .ToDictionary(p => p.model, p => p.cargo.loadableCarTypes
-                .Where(li => li != null && li.carType != null)
-                .Select(li => (li.carType, li.cargoPrefabVariants))
-                .ToArray());
+        CaptureStockModels();
+
+        var cargos = GameTypes.Cargos;
+        if (cargos == null) return;
+        foreach (var cargo in cargos)
+        {
+            if (cargo != null) ShareIfSupplied(cargo);
+        }
+    }
+
+    private static void CaptureStockModels()
+    {
+        foreach (var model in _modelSources.Values)
+        {
+            foreach (var li in Carriers(model))
+            {
+                if (!_stockModels.ContainsKey((model, li.carType)))
+                    _stockModels[(model, li.carType)] = li.cargoPrefabVariants;
+            }
+        }
+    }
+
+    private static IEnumerable<CargoType_v2.LoadableInfo> Carriers(CargoType model)
+    {
+        var cargo = model.ToV2();
+        return (cargo != null ? cargo.loadableCarTypes : null)?.Where(li => li != null && li.carType != null) ?? [];
+    }
+
+    // If an external mod supplies the cargo that we pick for the controller, that cargo has to be
+    // made loadable on every flatcar that could be used for a parts order if it isn't already
+    internal static void ShareIfSupplied(CargoType_v2 cargo)
+    {
+        if (!cargo.id.StartsWith(SlotTypes.CustomCargoIdPrefix, StringComparison.Ordinal)) return;
+
+        var loco = GameTypes.Livery(cargo.id.Substring(SlotTypes.CustomCargoIdPrefix.Length));
+        if (loco == null) return;
+
+        CargoPrefabs.Sanitize(cargo);
+        var authored = cargo.loadableCarTypes ?? [];
+        var shared = Carriers(CargoType.TrainPartsDM3).Select(li => li.carType).Distinct()
+            .Where(carType => authored.All(li => li.carType != carType))
+            .Select(carType => new CargoType_v2.LoadableInfo(carType, []))
+            .ToArray();
+        if (shared.Length == 0) return;
+
+        CaptureStockModels();
+        cargo.loadableCarTypes = [.. authored, .. shared];
+        Apply(cargo, loco, useAuthored: true, shared);
+        CustomCarLoaderHelper.SetPartsAmounts(cargo);
+
+        var types = GameTypes.Current;
+        if (types != null) types.RecalculateCaches();
     }
 
     internal static bool HasAuthored(TrainCarLivery? loco) => CustomCarLoaderHelper.PartsModelFor(loco) switch
@@ -39,32 +85,38 @@ internal static class PartsCargoModels
         _ => true,
     };
 
-    internal static void Apply(CargoType_v2 partsCargo, TrainCarLivery loco, bool useAuthored)
+    internal static void Apply(CargoType_v2 partsCargo, TrainCarLivery loco, bool useAuthored) =>
+        Apply(partsCargo, loco, useAuthored, partsCargo.loadableCarTypes);
+
+    private static void Apply(CargoType_v2 partsCargo, TrainCarLivery loco, bool useAuthored,
+        CargoType_v2.LoadableInfo[]? carriers)
     {
+        if (carriers == null) return;
+
         var model = useAuthored
             ? CustomCarLoaderHelper.PartsModelFor(loco) ?? PartsCargoModel.GenericBox
             : PartsCargoModel.GenericBox;
 
-        if (model == PartsCargoModel.Custom && UseAuthored(partsCargo, loco)) return;
+        if (model == PartsCargoModel.Custom && UseAuthored(partsCargo, loco, carriers)) return;
 
-        UseStock(partsCargo,
+        UseStock(partsCargo, carriers,
             _modelSources.TryGetValue(model, out var source) ? source : CargoType.TrainPartsDM3);
     }
 
     // Loads the author's own crate prefabs, or falls back to the default crate if not provided
-    private static bool UseAuthored(CargoType_v2 partsCargo, TrainCarLivery loco)
+    private static bool UseAuthored(CargoType_v2 partsCargo, TrainCarLivery loco,
+        CargoType_v2.LoadableInfo[] carriers)
     {
         var (dm1u, flatbed) = CustomCarLoaderHelper.PartsPrefabsFor(loco);
         if (dm1u == null && flatbed == null)
         {
             return false;
         }
-        if (partsCargo.loadableCarTypes == null) return false;
 
         // Default to the stock crate so a carrier the author shipped no prefab for keeps a model that fits it.
-        UseStock(partsCargo, CargoType.TrainPartsDM3);
+        UseStock(partsCargo, carriers, CargoType.TrainPartsDM3);
 
-        foreach (var li in partsCargo.loadableCarTypes)
+        foreach (var li in carriers)
         {
             if (li.carType == null) continue;
 
@@ -83,16 +135,22 @@ internal static class PartsCargoModels
         return true;
     }
 
-    // Swap the parts crate model for one of the game's own, keeping the cargo's loadable car types
-    private static void UseStock(CargoType_v2 partsCargo, CargoType model)
-    {
-        if (partsCargo.loadableCarTypes == null) return;
-        if (_stockModels == null || !_stockModels.TryGetValue(model, out var stock) || stock.Length == 0) return;
+    private static GameObject[]? StockVariants(CargoType model, TrainCarType_v2 carType) =>
+        _stockModels.TryGetValue((model, carType), out var variants) ? variants : null;
 
-        foreach (var li in partsCargo.loadableCarTypes)
+    // Swap the parts crate model for one of the game's own, keeping the cargo's loadable car types
+    private static void UseStock(CargoType_v2 partsCargo, CargoType_v2.LoadableInfo[] carriers, CargoType model)
+    {
+        foreach (var li in carriers)
         {
-            var (CarType, Variants) = stock.FirstOrDefault(s => s.CarType == li.carType);
-            li.cargoPrefabVariants = Variants ?? stock[0].Variants;
+            var variants = StockVariants(model, li.carType) ?? StockVariants(CargoType.TrainPartsDM3, li.carType);
+            if (variants == null)
+            {
+                Main.Logger.Error($"Cargo '{partsCargo.id}' has no parts crate model for '{li.carType.id}'. "
+                    + "This is a data error in whichever mod contributed that car type.");
+                continue;
+            }
+            li.cargoPrefabVariants = variants;
         }
         CargoPrefabs.InvalidateCache(partsCargo);
     }

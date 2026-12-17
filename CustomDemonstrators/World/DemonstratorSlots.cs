@@ -303,6 +303,7 @@ internal static class DemonstratorSlots
         if (slot.Cargo != null) return slot.Cargo;
 
         slot.Cargo = SlotTypes.CloneCargo(slot.CargoTemplate, locoId);
+        if (slot.Cargo != null) CustomCarLoaderHelper.SetPartsAmounts(slot.Cargo);
         var model = GameTypes.Current;
         if (slot.Cargo != null && model != null) model.RecalculateCaches();
         return slot.Cargo;

@@ -16,6 +16,11 @@ internal static class SlotTypes
     internal const string WorkGarageIdPrefix = "CustomDemonstrators_workgarage_";
     internal const string CargoIdPrefix = "CustomDemonstrators_parts_";
 
+    // External mods' Custom Cargo supplied parts cargoes for a given livery id can be
+    // conventionally supplied using this prefix (and the livery ID as a suffix) to signal to
+    // CD that this is a locomotive parts cargo.
+    internal const string CustomCargoIdPrefix = "CustomDemonstrators_customparts_";
+
     private const int SyntheticV1Base = 30000;
 
     private const string CargoMapIdsKey = "CustomDemonstrators_CargoIds";

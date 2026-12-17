@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using DV;
 using DV.ThingTypes;
 using DV.ThingTypes.TransitionHelpers;
 using CustomDemonstrators.World;
@@ -360,6 +359,9 @@ internal static class SlotChoices
 
     internal static bool CanBeRestorationParts(CargoType_v2 cargo)
     {
+        // Pre-share cargoes so that the settings can validate properly even at the main menu
+        PartsCargoModels.ShareIfSupplied(cargo);
+
         var flatcar = RestorationFlatcar();
         var carType = flatcar != null ? flatcar.parentType : null;
         return carType == null || cargo.IsLoadableOnCarType(carType);

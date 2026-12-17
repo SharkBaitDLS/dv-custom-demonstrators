@@ -690,6 +690,8 @@ internal static class SettingsGUI
         var choice = Main.Settings.GetPartsCargoId(slotId);
         if (string.IsNullOrEmpty(choice))
         {
+            if (RestorationPartsCustomizer.SuppliedCargo(effectiveLoco) != null)
+                return $"{DefaultCargoLabel} → supplied by a flatcar's mod";
             return RestorationPartsCustomizer.HasAuthoredParts(effectiveLoco)
                 ? $"{DefaultCargoLabel} → set by the mod's author"
                 : $"{DefaultCargoLabel} → generic crate";

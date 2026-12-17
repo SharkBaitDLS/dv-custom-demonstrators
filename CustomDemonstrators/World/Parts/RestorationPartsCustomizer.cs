@@ -13,7 +13,7 @@ internal static class RestorationPartsCustomizer
 
     internal static void ApplyCargo(LocoRestorationController controller, string slotId, TrainCarLivery? replacementLoco)
     {
-        PartsCargoModels.CaptureStockModels();
+        PartsCargoModels.Refresh();
 
         CargoPrefabs.Sanitize(controller.locoPartCargo);
 
@@ -69,6 +69,13 @@ internal static class RestorationPartsCustomizer
         // of whatever the CCL author specified for the parts.
         bool useAuthored = choice != GenericCrateSentinel;
 
+        if (useAuthored && SuppliedCargo(replacementLoco) is CargoType_v2 supplied)
+        {
+            controller.locoPartCargo = supplied;
+            SyncRegisterNames(controller);
+            return "supplied by a flatcar's mod";
+        }
+
         bool authored = useAuthored && HasAuthoredParts(replacementLoco);
 
         // Past this point the cargo gets rewritten in place, so the slot has to be holding a cargo that is
@@ -88,6 +95,10 @@ internal static class RestorationPartsCustomizer
             : choice == GenericCrateSentinel ? "generic crate (forced)"
             : "generic crate";
     }
+
+    // The parts cargo a flatcar's mod made for this particular loco or null if there is none
+    internal static CargoType_v2? SuppliedCargo(TrainCarLivery loco) =>
+        CustomCarLoaderHelper.IsCustomCar(loco) ? GameTypes.Cargo(SlotTypes.CustomCargoIdPrefix + loco.id) : null;
 
     private static void Customize(CargoType_v2 partsCargo, TrainCarLivery loco, bool useAuthored)
     {

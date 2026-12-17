@@ -2,6 +2,32 @@
 
 This is a mod for Derail Valley to customize Demonstrator and garage spawns with modded rolling stock. For details, see [the mod page on Nexus Mods](https://www.nexusmods.com/derailvalley/mods/1546).
 
+## Details for CCL Mod Authors
+
+### Locomotive Mods
+
+The only prerequisite for a locomotive mod to work with Custom Demonstrators is that the locomotive has a
+license requirement. All other setup below is optional.
+
+Custom Demonstrators will read the values that you supply in CCL's setup for demonstrator parts, the museum poster,
+and parts prefab models. Make sure that the DM1U and flatcar prefabs are appropriately set up for both, as one will
+not fit both correctly.
+
+The demonstrator wrecks that spawn in the world will use the Demo. Old/Relic Rusty paint and are spawned at 0% health. Any damage effects you supply for a locomotive at 0% health (but not exploded) will be in effect.
+
+If you do not want to set up any of those settings, Custom Demonstrators will set up sane defaults for all of them.
+
+### Cargo Mods
+
+If you want to supply a custom utility flatcar, ensure that it can carry all the vanilla demonstrator parts cargoes.
+
+If you want to show a custom model on your flatcar for a custom demonstrator, supply a custom cargo
+using the naming convention `CustomDemonstrators_customparts_<livery id>`.
+A demonstrator set up for that livery will use your supplied custom cargo. If multiple mods supply a custom cargo
+for a livery, all of them will show their supplied model but the cargo name and weight will be taken arbitrarily by
+Custom Cargo based on mod load order. If both also supply a model for the vanilla flatcar, whichever wins will also
+get its model for that.
+
 ## API for other mods
 
 When the player presses one of the force respawn buttons in the settings, this mod tears down and rebuilds the affected locomotives. Any references another mod holds to those cars are stale afterwards. To be told when that happens subscribe to `CustomDemonstrators.Api.ForceApplyEvents.Applied`:
