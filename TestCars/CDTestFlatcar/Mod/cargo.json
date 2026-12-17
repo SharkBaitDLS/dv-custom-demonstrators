@@ -1,0 +1,13 @@
+{
+	"Identifier": "CustomDemonstrators_customparts_YF_GT26CW-2_Bulb",
+	"MassPerUnit": 31000.0,
+	"FullDamagePrice": 10000.0,
+	"EnvironmentDamagePrice": 0.0,
+	"TranslationDataFull": { "Items": [ { "Language": 0, "Value": "GT26CW-2 parts (CD test flatcar)" } ] },
+	"TranslationDataShort": { "Items": [ { "Language": 0, "Value": "GT26 parts (test)" } ] },
+	"CargoGroups": [],
+	"VanillaTypesToLoad": [],
+	"Licenses": [],
+	"Author": "CustomDemonstrators testing",
+	"Version": "1.1.0"
+}

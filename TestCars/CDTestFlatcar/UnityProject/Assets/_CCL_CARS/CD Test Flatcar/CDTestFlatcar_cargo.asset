@@ -49,8 +49,15 @@ MonoBehaviour:
     LoadedIcon: {fileID: 0}
     Models:
     - {fileID: 8776796847461291289, guid: e3cfebb6e40e9d7458582e04740c8577, type: 3}
-  _json: '[{"AmountPerCar":1,"CargoId":"TrainPartsDE2","OverrideLoadedIcon":false},{"AmountPerCar":1,"CargoId":"TrainPartsDE6","OverrideLoadedIcon":false},{"AmountPerCar":1,"CargoId":"TrainPartsDH4","OverrideLoadedIcon":false},{"AmountPerCar":1,"CargoId":"TrainPartsDM3","OverrideLoadedIcon":false},{"AmountPerCar":1,"CargoId":"TrainPartsS060","OverrideLoadedIcon":false},{"AmountPerCar":1,"CargoId":"TrainPartsS282A","OverrideLoadedIcon":false}]'
+  - CargoId: CustomDemonstrators_customparts_YF_GT26CW-2_Bulb
+    AmountPerCar: 1
+    OverrideLoadedIcon: 0
+    LoadedIcon: {fileID: 0}
+    Models:
+    - {fileID: 4432953707124541734, guid: bd0858e5cdf998040afd58a6426bf319, type: 3}
+  _json: '[{"AmountPerCar":1,"CargoId":"TrainPartsDE2","OverrideLoadedIcon":false},{"AmountPerCar":1,"CargoId":"TrainPartsDE6","OverrideLoadedIcon":false},{"AmountPerCar":1,"CargoId":"TrainPartsDH4","OverrideLoadedIcon":false},{"AmountPerCar":1,"CargoId":"TrainPartsDM3","OverrideLoadedIcon":false},{"AmountPerCar":1,"CargoId":"TrainPartsS060","OverrideLoadedIcon":false},{"AmountPerCar":1,"CargoId":"TrainPartsS282A","OverrideLoadedIcon":false},{"AmountPerCar":1,"CargoId":"CustomDemonstrators_customparts_YF_GT26CW-2_Bulb","OverrideLoadedIcon":false}]'
   _sprite:
+  - {fileID: 0}
   - {fileID: 0}
   - {fileID: 0}
   - {fileID: 0}
@@ -64,5 +71,6 @@ MonoBehaviour:
   - {fileID: 4432953707124541734, guid: ed7dd8565dcfbce40b952d553c79c2eb, type: 3}
   - {fileID: 8363281079729475639, guid: 10492b53ab71f0b479ec66c47d0db506, type: 3}
   - {fileID: 8776796847461291289, guid: e3cfebb6e40e9d7458582e04740c8577, type: 3}
-  _counts: 010000000100000001000000010000000100000001000000
+  - {fileID: 4432953707124541734, guid: bd0858e5cdf998040afd58a6426bf319, type: 3}
+  _counts: 01000000010000000100000001000000010000000100000001000000
   _buttons: 0

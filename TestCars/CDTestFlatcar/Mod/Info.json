@@ -1,13 +1,14 @@
 {
 	"Id":"CDTestFlatcar",
 	"DisplayName":"CD Test Flatcar",
-	"Version":"1.0.0",
+	"Version":"1.1.0",
 	"Author":"SharkBaitDLS",
 	"HomePage":"",
 	"Repository":"",
 	"ManagerVersion":"0.27.3",
 	"Requirements":[
-		"DVCustomCarLoader"
+		"DVCustomCarLoader",
+		"DVCustomCargo"
 	],
 	"LoadAfter":[]
 }
