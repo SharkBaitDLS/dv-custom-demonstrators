@@ -41,34 +41,31 @@ internal static class CarLifecycle
     }
 
     // Every car a garage or a demonstrator slot spawns is a uniqueCar, and DV stages a StagedOwnedCarDebt
-    // for one of those the moment it is destroyed - even a pristine one, because the debt data is filtered
-    // with returnEmptyDebtInsteadOfNull. It is deliberately unpayable: the game expects the car to come back,
-    // since a deleted uniqueCar's state is stashed under its livery and the returning car of that livery
-    // reclaims the old ID, which is what retires the staged entry. We delete these cars precisely so a
-    // *different* livery can take their place, so nothing ever reclaims the ID and the entry sits in the
-    // career manager forever at $0 with no way to clear it. Drop what this deletion staged.
+    // for one of those as soon as it is destroyed. Once that teardown has happened, we drop that debt.
     internal static void Delete(TrainCar car)
     {
-        var owned = SingletonBehaviour<OwnedCarsStateController>.Instance;
-        // Set difference rather than matching on the car's ID: deleting a second car in a set cascades to its loco,
-        // so one call can stage more than one debt, and only the ones this call created may be dropped.
-        var before = owned != null
-            ? new HashSet<StagedOwnedCarDebt>(owned.currentlyDestroyedOwnedCarStates)
-            : null;
+        if (!_forgetting.Contains(car)) DropOwnedCarEntryOnDestroy(car);
 
         SingletonBehaviour<CarSpawner>.Instance.DeleteCar(car);
+    }
 
-        if (owned == null || before == null) return;
+    // Cars don't delete until the end of the next frame so we have to wait for that event rather than
+    // tearing it down synchronously.
+    private static void DropOwnedCarEntryOnDestroy(TrainCar car)
+    {
+        // Snapshot this before it gets deleted
+        var id = car.ID;
 
-        var staged = owned.currentlyDestroyedOwnedCarStates.Where(d => !before.Contains(d)).ToList();
-        if (staged.Count == 0) return;
+        void OnDestroyed(TrainCar destroyed)
+        {
+            destroyed.OnDestroyCar -= OnDestroyed;
+            var owned = SingletonBehaviour<OwnedCarsStateController>.Instance;
+            if (owned == null || owned.currentlyDestroyedOwnedCarStates.RemoveAll(d => d.ID == id) == 0) return;
 
-        owned.currentlyDestroyedOwnedCarStates.RemoveAll(d => !before.Contains(d));
-        owned.UpdateSortedList();
-
-        Main.Logger.Log($"Dropped {staged.Count} owned-car fee(s) staged by removing this car, which nothing "
-            + "would ever clear once its replacement takes a different ID: "
-            + string.Join(", ", staged.Select(d => d.ID)));
+            owned.UpdateSortedList();
+            Main.Logger.Log($"Dropped the owned-car entry of deleted {destroyed.carLivery.id} [{id}].");
+        }
+        car.OnDestroyCar += OnDestroyed;
     }
 
     internal static int SweepGadgetsToLostAndFound(TrainCar? car)
@@ -121,33 +118,12 @@ internal static class CarLifecycle
 
     internal static void OnPreparedForDelete(TrainCar car)
     {
-        if (_forgetting.Remove(car))
-        {
-            ForgetStashedState(car);
-        }
-        else if (car.uniqueCar && !UnloadWatcher.isUnloading && !IsOwned(car))
-        {
-            ForgetOrphan(car);
-        }
-    }
+        var forget = _forgetting.Remove(car)
+            || (car.uniqueCar && !UnloadWatcher.isUnloading && !IsOwned(car));
+        if (!forget) return;
 
-    private static void ForgetOrphan(TrainCar car)
-    {
-        var id = car.ID;
         ForgetStashedState(car);
-
-        // The owned-car entry is only staged once the car is actually destroyed.
-        void OnDestroyed(TrainCar destroyed)
-        {
-            destroyed.OnDestroyCar -= OnDestroyed;
-            var owned = SingletonBehaviour<OwnedCarsStateController>.Instance;
-            if (owned == null || owned.currentlyDestroyedOwnedCarStates.RemoveAll(d => d.ID == id) == 0) return;
-
-            owned.UpdateSortedList();
-            Main.Logger.Log($"Dropped the owned-car entry of deleted {destroyed.carLivery.id} [{id}], which had "
-                + "no garage or demonstrator slot left to bring it back.");
-        }
-        car.OnDestroyCar += OnDestroyed;
+        DropOwnedCarEntryOnDestroy(car);
     }
 
     private static bool IsOwned(TrainCar car)
